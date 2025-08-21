@@ -83,7 +83,7 @@ export default function Home() {
               />
             </div>
             <h1 className="text-6xl md:text-8xl font-bold font-space-grotesk bg-gradient-to-r from-blue-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-              NeuralChat
+              Physics Chatbot
             </h1>
           </motion.div>
           

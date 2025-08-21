@@ -9,8 +9,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'NeuralChat - Advanced AI Conversations',
-  description: 'Experience the future of AI conversations with our advanced chat platform',
+  title: 'Physics AI - Advanced AI Conversations',
+  description: 'Physics AI — intelligent, physics-aware chatbot',
 };
 
 export default function RootLayout({
