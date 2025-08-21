@@ -1,8 +1,11 @@
+// app/api/chat/route.ts
+
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   try {
-    const { message } = await request.json();
+    const body = await request.json();
+    const { message, thread_id } = body;
 
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -11,31 +14,45 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Replace with your actual FastAPI server URL
-    const FASTAPI_URL = process.env.FASTAPI_URL || 'http://localhost:8000';
+    const FASTAPI_URL = process.env.FASTAPI_URL || 'http://127.0.0.1:8000';
     
+    const backendRequestBody: { message: string; thread_id?: string } = {
+      message,
+    };
+
+    if (thread_id) {
+      backendRequestBody.thread_id = thread_id;
+    }
+
     const response = await fetch(`${FASTAPI_URL}/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify(backendRequestBody),
     });
 
+    console.log('Response status:', response);
+
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`FastAPI server error: ${response.status}`, errorText);
       throw new Error(`FastAPI server responded with status: ${response.status}`);
     }
 
-    const data = await response.json();
-    
-    return NextResponse.json(data);
-  } catch (error) {
-    console.error('Chat API error:', error);
-    
-    // Return a mock response for development/testing
-    const { message } = await request.json();
-    return NextResponse.json({
-      response: `**Echo Response:** ${message}\n\nThis is a **mock response** while your FastAPI server is not available. Here's some sample markdown:\n\n\`\`\`python\ndef hello_world():\n    print("Hello from the chat!")\n    return "AI response"\n\`\`\`\n\n- List item 1\n- List item 2\n- List item 3\n\n> This is a blockquote with *italic* and **bold** text.`
+    // Correctly forward the streaming response
+    return new Response(response.body, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+      },
     });
+
+  } catch (error) {
+    console.error('Error in Next.js API route:', error);
+    
+    return NextResponse.json(
+      { error: 'Failed to connect to the chat service.' },
+      { status: 500 }
+    );
   }
 }
